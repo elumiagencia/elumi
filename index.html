@@ -76,18 +76,21 @@ iframe.on{display:block}
   <div class="sub" id="hoje"></div>
   <button class="mod a" onclick="abrir('fin')"><small>FINANÇAS</small><b>Dinheiro</b><span>Entradas e gastos, fatura do cartão, metas e o que sobra no mês.</span><i>›</i></button>
   <button class="mod b" onclick="abrir('crm')"><small>CRM</small><b>Comercial</b><span>Leads, follow-ups, clientes, contratos e renovações.</span><i>›</i></button>
+  <button class="mod b" onclick="abrir('met')"><small>INSTAGRAM</small><b>Relatórios</b><span>Métricas do mês de cada cliente, com análise e próximos passos.</span><i>›</i></button>
   <div class="rod">Elumi · gestão da agência</div>
   <button class="fid" id="fidBtn" onclick="configFaceID()"></button>
 </div></div>
 
 <iframe id="f_fin" title="Elumi Finanças" allow="clipboard-write"></iframe>
 <iframe id="f_crm" title="Elumi CRM" allow="clipboard-write"></iframe>
+<iframe id="f_met" title="Relatório de Métricas" allow="clipboard-write"></iframe>
 
 <script>
 // Links dos dois módulos (o app de cada um continua o mesmo).
 var MODULOS = {
   fin: 'https://script.google.com/macros/s/AKfycbzQIyW4AHgo2kS5jYYNzOHP7Jh3N0nmk78WiYkElIrltX4DiS5aZTtJ_pu3nk3eU7vf/exec',
-  crm: 'https://script.google.com/macros/s/AKfycbw0jb1tDqZtyfIbflNy492_oTOroe14z373ZwNKAL4vLZcNTewpRpvzz-ODWqHH0zyJqQ/exec'
+  crm: 'https://script.google.com/macros/s/AKfycbw0jb1tDqZtyfIbflNy492_oTOroe14z373ZwNKAL4vLZcNTewpRpvzz-ODWqHH0zyJqQ/exec',
+  met: 'https://script.google.com/macros/s/AKfycbwh0WvacHgLTKQUzJ3XOQOMVKtRp5UnnyNICGubknXqxDuGVwe1ovAkN7t1F1oFJePE/exec'
 };
 var T0 = Date.now();
 function tirarSplash() {
@@ -96,24 +99,41 @@ function tirarSplash() {
 }
 function abrir(m) {
   var f = document.getElementById('f_' + m);
+  if (!/^https:/.test(MODULOS[m])) return alert('Falta colocar o link desse módulo.');
   if (!f.src) f.src = MODULOS[m] + '?embed=1';
-  ['fin', 'crm'].forEach(function (k) { document.getElementById('f_' + k).classList.toggle('on', k === m); });
+  ['fin', 'crm', 'met'].forEach(function (k) { document.getElementById('f_' + k).classList.toggle('on', k === m); });
   document.getElementById('inicio').style.display = 'none';
   try { localStorage.setItem('elumi_ultimo', m); } catch (e) {}
 }
 function inicio() {
-  ['fin', 'crm'].forEach(function (k) { document.getElementById('f_' + k).classList.remove('on'); });
+  ['fin', 'crm', 'met'].forEach(function (k) { document.getElementById('f_' + k).classList.remove('on'); });
   document.getElementById('inicio').style.display = '';
 }
+// senhas dos módulos ficam guardadas aqui (protegidas pelo Face ID), para não pedir toda vez
+var pendentes = [];
+var MODS = ['fin', 'crm', 'met'];
+function chaveS(mod) { return 'elumi_s_' + (MODS.indexOf(mod) >= 0 ? mod : 'crm'); }
+function lerS(mod) { try { return localStorage.getItem(chaveS(mod)) || ''; } catch (e) { return ''; } }
+function destravado() { return !document.getElementById('trava').classList.contains('on'); }
+function responder(p) { try { p.src.postMessage({ elumi: 'senha', mod: p.mod, valor: lerS(p.mod) }, p.origin); } catch (e) {} }
 window.addEventListener('message', function (e) {
   if (!/googleusercontent\.com$|script\.google\.com$/.test(String(e.origin).replace(/^https:\/\//, ''))) return;
-  if (e.data && e.data.elumi === 'home') inicio();
+  var d = e.data || {};
+  if (d.elumi === 'home') inicio();
+  else if (d.elumi === 'senha?' && MODS.indexOf(d.mod) >= 0) {
+    var p = { src: e.source, origin: e.origin, mod: d.mod };
+    if (destravado()) responder(p);
+    else { pendentes.push(p); try { e.source.postMessage({ elumi: 'senha', mod: d.mod, pendente: true }, e.origin); } catch (x) {} }
+  }
+  else if (d.elumi === 'guardar' && MODS.indexOf(d.mod) >= 0 && destravado()) {
+    try { if (d.valor) localStorage.setItem(chaveS(d.mod), String(d.valor)); else localStorage.removeItem(chaveS(d.mod)); } catch (x) {}
+  }
 });
 var d = new Date(), hr = d.getHours();
 document.getElementById('ola').textContent = hr < 12 ? 'Bom dia!' : hr < 18 ? 'Boa tarde!' : 'Boa noite!';
 document.getElementById('hoje').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 // já começa a carregar os dois em segundo plano, para abrir rápido
-setTimeout(function () { ['fin', 'crm'].forEach(function (k) { var f = document.getElementById('f_' + k); if (!f.src) f.src = MODULOS[k] + '?embed=1'; }); }, 400);
+setTimeout(function () { ['fin', 'crm', 'met'].forEach(function (k) { var f = document.getElementById('f_' + k); if (!f.src && /^https:/.test(MODULOS[k])) f.src = MODULOS[k] + '?embed=1'; }); }, 400);
 
 // ===== Face ID / Windows Hello (trava do app neste aparelho) =====
 var FID_KEY = 'elumi_faceid', BLOQ_MIN = 5, saiuEm = 0;
@@ -135,6 +155,7 @@ function desbloquear() {
     allowCredentials: [{ type: 'public-key', id: deB64u(fidId()), transports: ['internal', 'hybrid'] }]
   } }).then(function () {
     document.getElementById('trava').classList.remove('on');
+    pendentes.splice(0).forEach(responder);
   }).catch(function (e) {
     msg.textContent = 'Não deu certo. Toque no botão para tentar de novo.';
   });
