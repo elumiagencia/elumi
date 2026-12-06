@@ -86,7 +86,7 @@ iframe.on{animation:abre .38s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.mod,iframe.on,#inicio.volta .mod{animation:none;opacity:1;transform:none}}
 
 /* ===== v3: barra de baixo, Agência e Pablo/Duda ===== */
-iframe#f_ini{height:100%;height:100dvh}
+iframe#f_ini,iframe#f_ag{height:100%;height:100dvh}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(21,19,17,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid #2E2924;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .nav.esconde{transform:translateY(120%)}
 .nav button{background:none;border:0;color:#A9A29A;font:600 10.5px 'Manrope',sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:4px 0;cursor:pointer;transition:color .2s}
@@ -140,6 +140,7 @@ iframe#f_ini{height:100%;height:100dvh}
 </div></div>
 
 <iframe id="f_ini" title="Elumi Início" allow="clipboard-write"></iframe>
+<iframe id="f_ag" title="Elumi Agência" allow="clipboard-write"></iframe>
 <iframe id="f_fin" title="Elumi Finanças" allow="clipboard-write"></iframe>
 <iframe id="f_crm" title="Elumi CRM" allow="clipboard-write"></iframe>
 <iframe id="f_met" title="Relatório de Métricas" allow="clipboard-write"></iframe>
@@ -165,17 +166,16 @@ function tirarSplash() {
   var sp = document.getElementById('splash'); if (!sp) return;
   setTimeout(function () { sp.classList.add('out'); setTimeout(function () { sp.remove(); }, 800); }, Math.max(0, 3200 - (Date.now() - T0)));
 }
-var TELAS = ['ini', 'fin', 'crm', 'met'];
-var iniWin = null, iniOrigem = '*';
+var TELAS = ['ini', 'ag', 'fin', 'crm', 'met'];
+var iniWin = null, iniOrigem = '*', agWin = null, agOrigem = '*', agPendente = '';
 function quem() { try { return localStorage.getItem('elumi_quem') || ''; } catch (e) { return ''; } }
-function srcDe(m) { return m === 'ini' ? MODULOS.crm + '?p=inicio&embed=1&quem=' + encodeURIComponent(quem()) : MODULOS[m] + '?embed=1'; }
+function srcDe(m) { return m === 'ini' ? MODULOS.crm + '?p=inicio&embed=1&quem=' + encodeURIComponent(quem()) : m === 'ag' ? MODULOS.crm + '?p=agencia&embed=1&quem=' + encodeURIComponent(quem()) : MODULOS[m] + '?embed=1'; }
 function abrir(m) {
-  if (m === 'ag') return mostrarAgencia();
   var f = document.getElementById('f_' + m);
   if (!f.src) f.src = srcDe(m);
   TELAS.forEach(function (k) { document.getElementById('f_' + k).classList.toggle('on', k === m); });
   document.getElementById('inicio').style.display = 'none';
-  document.getElementById('nav').classList.toggle('esconde', m !== 'ini');
+  document.getElementById('nav').classList.toggle('esconde', m !== 'ini' && m !== 'ag');
   marcarNav(m === 'met' ? 'ag' : m);
   if (m === 'ini' && iniWin) try { iniWin.postMessage({ elumi: 'atualizar' }, iniOrigem); } catch (e) {}
 }
@@ -207,6 +207,7 @@ function definirQuem(n) {
   document.getElementById('quemModal').classList.remove('on');
   document.getElementById('quemNome').textContent = n;
   var f = document.getElementById('f_ini'); f.src = srcDe('ini');
+  var g = document.getElementById('f_ag'); if (g.src) g.src = srcDe('ag');
 }
 function trocarQuem() { document.getElementById('quemModal').classList.add('on'); }
 [].forEach.call(document.querySelectorAll('#nav [data-t]'), function (b) { b.addEventListener('click', function () { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {} abrir(b.dataset.t); }); });
@@ -223,7 +224,12 @@ window.addEventListener('message', function (e) {
   var d = e.data || {};
   if (d.elumi === 'home') inicio();
   else if (d.elumi === 'oi' && d.mod === 'ini') { iniWin = e.source; iniOrigem = e.origin; }
-  else if (d.elumi === 'abrir' && ['fin', 'crm', 'met', 'ag'].indexOf(d.mod) >= 0) abrir(d.mod);
+  else if (d.elumi === 'oi' && d.mod === 'ag') { agWin = e.source; agOrigem = e.origin; if (agPendente) { try { agWin.postMessage({ elumi: 'agencia', ir: agPendente }, agOrigem); } catch (x) {} agPendente = ''; } }
+  else if (d.elumi === 'trocarQuem') trocarQuem();
+  else if (d.elumi === 'abrir' && ['fin', 'crm', 'met', 'ag', 'ini'].indexOf(d.mod) >= 0) {
+    abrir(d.mod);
+    if (d.mod === 'ag' && d.ir) { if (agWin) { try { agWin.postMessage({ elumi: 'agencia', ir: d.ir }, agOrigem); } catch (x) {} } else agPendente = d.ir; }
+  }
   else if (d.elumi === 'quem' && (d.valor === 'Pablo' || d.valor === 'Duda')) { try { localStorage.setItem('elumi_quem', d.valor); } catch (x) {} }
   else if (d.elumi === 'senha?' && MODS.indexOf(d.mod) >= 0) {
     var p = { src: e.source, origin: e.origin, mod: d.mod };
@@ -237,7 +243,7 @@ window.addEventListener('message', function (e) {
 // carrega o início na hora e os outros módulos em segundo plano, para abrir rápido
 if (!quem()) document.getElementById('quemModal').classList.add('on');
 abrir('ini');
-setTimeout(function () { ['fin', 'crm', 'met'].forEach(function (k) { var f = document.getElementById('f_' + k); if (!f.src) f.src = srcDe(k); }); }, 1500);
+setTimeout(function () { ['ag', 'fin', 'crm', 'met'].forEach(function (k) { var f = document.getElementById('f_' + k); if (!f.src) f.src = srcDe(k); }); }, 1500);
 
 // ===== Face ID / Windows Hello (trava do app neste aparelho) =====
 var FID_KEY = 'elumi_faceid', BLOQ_MIN = 5, saiuEm = 0;
