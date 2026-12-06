@@ -112,13 +112,15 @@ iframe#f_ini,iframe#f_ag,iframe#f_cli,iframe#f_pag{height:100%;height:100dvh}
 #quemModal b{display:block;font:800 22px 'Manrope',sans-serif;letter-spacing:-.03em}
 #quemModal span{display:block;color:#A9A29A;font-size:13px;margin:6px 0 18px}
 #quemModal .qbox>div{display:flex;gap:10px}
-#travaFoto{display:none;width:min(72vw,300px);aspect-ratio:4/5;border-radius:26px;background:#1A1714 center/cover no-repeat;border:1px solid #2E2924;box-shadow:0 24px 60px rgba(0,0,0,.5);margin-bottom:6px;animation:fotoIn .7s cubic-bezier(.2,.8,.2,1)}
+#travaFoto{display:none;position:absolute;inset:0;background:#0F0E0D center 15%/cover no-repeat;animation:fotoIn .9s cubic-bezier(.2,.8,.2,1)}
+#travaFoto:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,6,.25) 0%,rgba(7,6,6,0) 22%,rgba(7,6,6,0) 48%,rgba(7,6,6,.78) 70%,#070606 88%)}
 #trava.foto #travaFoto{display:block}
-#trava.foto{justify-content:flex-start;padding-top:calc(34px + env(safe-area-inset-top));gap:14px}
-#trava.foto .brandlogo{transform:scale(1.25);margin:10px 0 4px}
-#trava .tq{color:#A9A29A;font-size:13px;margin:-4px 0 4px;display:none}#trava.foto .tq{display:block}
-@media (max-height:700px){#travaFoto{width:min(60vw,240px)}}
-@keyframes fotoIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#trava.foto{justify-content:flex-end;padding-bottom:calc(34px + env(safe-area-inset-bottom));gap:12px;background:#070606}
+#trava.foto>*:not(#travaFoto){position:relative;z-index:1}
+#trava.foto .brandlogo{transform:scale(1.45);margin:0 0 14px}
+#trava .tq{color:#D9CFC4;font-size:14px;margin:0 0 6px;display:none}#trava.foto .tq{display:block}
+#trava.foto p{color:#A9A29A}
+@keyframes fotoIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 #quemModal .qbox>div button .qa{display:none;width:84px;height:84px;border-radius:50%;margin:0 auto 10px;background:#2E2924 center/cover no-repeat;border:3px solid #2E2924}
 #quemModal.foto .qbox>div button{background:none;color:#F6F5F1;padding:6px 0}
 #quemModal.foto .qbox>div button .qa{display:block}
