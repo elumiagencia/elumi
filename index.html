@@ -279,7 +279,7 @@ abrir('ini');
 setTimeout(function () { ['cli', 'ag', 'fin', 'crm', 'met'].forEach(function (k) { var f = document.getElementById('f_' + k); if (!f.src) f.src = srcDe(k); }); }, 1500);
 
 // ===== Face ID / Windows Hello (trava do app neste aparelho) =====
-var FID_KEY = 'elumi_faceid', BLOQ_MIN = 5, saiuEm = 0;
+var FID_KEY = 'elumi_faceid', BLOQ_MIN = 1, saiuEm = 0;
 function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function deB64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
 function fidId() { try { return localStorage.getItem(FID_KEY) || ''; } catch (e) { return ''; } }
