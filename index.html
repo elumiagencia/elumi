@@ -120,6 +120,25 @@ iframe#f_ini,iframe#f_ag,iframe#f_cli,iframe#f_pag{height:100%;height:100dvh}
 #trava.foto .brandlogo{transform:scale(1.45);margin:0 0 14px}
 #trava .tq{color:#D9CFC4;font-size:14px;margin:0 0 6px;display:none}#trava.foto .tq{display:block}
 #trava.foto p{color:#A9A29A}
+/* ===== computador: menu do lado e telas largas ===== */
+.so-pc{display:none!important}
+@media (min-width:900px){
+  .nav{top:0;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;padding:26px 0;border-top:0;border-right:1px solid #2E2924;background:#0F0E0D}
+  .nav.esconde{transform:none}
+  .nav .so-pc{display:flex!important}
+  .nav button{width:78px;padding:10px 0;border-radius:14px;font-size:11px}
+  .nav button:hover{background:rgba(246,245,241,.05);color:#F6F5F1}
+  .nav button.on{background:rgba(200,155,109,.12)}
+  .nav .plus{order:-1;width:52px;height:52px;margin:0 0 18px;font-size:28px;box-shadow:0 10px 24px rgba(0,0,0,.45);display:grid!important;padding:0}
+  .nav .plus:hover{background:#d7ab7d}
+  iframe,iframe#f_ini,iframe#f_ag,iframe#f_cli,iframe#f_pag{left:96px;width:calc(100% - 96px);height:100%}
+  #travaFoto{right:auto;width:58%;background-position:center 6%}
+  #travaFoto:after{background:linear-gradient(90deg,rgba(7,6,6,0) 0%,rgba(7,6,6,0) 55%,rgba(7,6,6,.85) 88%,#070606 100%)}
+  #trava.foto{justify-content:center;padding:40px 0 40px 58%}
+  #trava.foto>*:not(#travaFoto){align-self:center}
+  #trava.foto .bt{width:300px}
+  #trava.foto .brandlogo{transform:scale(1.9);margin:0 0 30px}
+}
 @keyframes fotoIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 #quemModal .qbox>div button .qa{display:none;width:84px;height:84px;border-radius:50%;margin:0 auto 10px;background:#2E2924 center/cover no-repeat;border:3px solid #2E2924}
 #quemModal.foto .qbox>div button{background:none;color:#F6F5F1;padding:6px 0}
@@ -168,6 +187,8 @@ iframe#f_ini,iframe#f_ag,iframe#f_cli,iframe#f_pag{height:100%;height:100dvh}
   <button class="plus" id="plusBtn" aria-label="Nova anotação">+</button>
   <button data-t="fin"><span>$</span>Dinheiro</button>
   <button data-t="ag"><span>▦</span>Agência</button>
+  <button data-t="crm" class="so-pc"><span>◇</span>Comercial</button>
+  <button data-t="met" class="so-pc"><span>▤</span>Relatórios</button>
 </nav>
 <div id="quemModal"><div class="qbox"><b>Quem está usando este celular?</b><span>É só na primeira vez.</span><div><button onclick="definirQuem('Pablo')"><i class="qa" id="qaPab"></i>Pablo</button><button onclick="definirQuem('Duda')"><i class="qa" id="qaDud"></i>Duda</button></div></div></div>
 
@@ -195,7 +216,8 @@ function abrir(m) {
   TELAS.forEach(function (k) { document.getElementById('f_' + k).classList.toggle('on', k === m); });
   document.getElementById('inicio').style.display = 'none';
   document.getElementById('nav').classList.toggle('esconde', COM_BARRA.indexOf(m) < 0);
-  marcarNav(m === 'met' || m === 'pag' ? 'ag' : m === 'crm' ? 'cli' : m);
+  var pc = window.matchMedia('(min-width: 900px)').matches;
+  marcarNav(pc && (m === 'crm' || m === 'met') ? m : m === 'met' || m === 'pag' ? 'ag' : m === 'crm' ? 'cli' : m);
   if (m === 'ini' && iniWin) try { iniWin.postMessage({ elumi: 'atualizar' }, iniOrigem); } catch (e) {}
 }
 function mostrarAgencia() {
