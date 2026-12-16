@@ -216,10 +216,11 @@ html.claro .tile span,html.claro .sub,html.claro .quemsel{color:#7A6E64}
   .nav button{flex:1;width:auto;min-width:0;padding:7px 0 6px;border-radius:26px;gap:2px;font-size:10px}
   .nav button span{font-size:0}.nav button.on span{transform:none}
   .nav button.on{background:#F2EFEA;color:#151212}
-  .nav .plus{flex:none;width:48px;height:48px;margin:0 4px;font-size:26px;box-shadow:none;background:#C89B6D;color:#151212}
+  .nav.esconde{transform:translateY(calc(100% + 40px))}
+  .nav .plus{flex:none;width:56px;height:56px;margin:-30px 8px 0;font-size:28px;background:#C89B6D;color:#151212;box-shadow:0 0 0 6px #0F0E0D,0 10px 24px rgba(0,0,0,.45)}
   html.claro .nav{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(68,45,27,.14)}
   html.claro .nav button.on{background:#442D1B;color:#F2EFEA}
-  html.claro .nav .plus{background:#8A5A33;color:#F2EFEA;box-shadow:none}
+  html.claro .nav .plus{background:#8A5A33;color:#F2EFEA;box-shadow:0 0 0 6px #F2EFEA,0 10px 24px rgba(68,45,27,.25)}
 }
 </style>
 </head>
@@ -265,7 +266,7 @@ html.claro .tile span,html.claro .sub,html.claro .quemsel{color:#7A6E64}
   <button class="plus" id="plusBtn" aria-label="Nova anotação">+</button>
   <button data-t="fin"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span>Dinheiro</button>
   <button data-t="el"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg></span>Elumi</button>
-  <button data-t="ag"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></span>Agência</button>
+  <button data-t="ag" class="so-pc"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></span>Agência</button>
   <button data-t="crm" class="so-pc"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>Comercial</button>
   <button data-t="met" class="so-pc"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>Relatórios</button>
 </nav>
