@@ -239,10 +239,10 @@ html.claro #qm button{background:#fff;color:#151212;border-color:rgba(68,45,27,.
 /* ===== v10: entrada nova (foto, marca ELUMI, saudação pela hora) ===== */
 #trava.v4,#trava.v4.foto{display:none;background:#0B0907;padding:0;gap:0;justify-content:flex-end;align-items:stretch;color:#F2EFEA}
 #trava.v4.on{display:flex}
-#trava.v4 #travaFoto{display:block;position:absolute;left:0;right:0;top:0;bottom:auto;height:76%;background:#14100D center 12%/cover no-repeat;filter:sepia(.18) saturate(.85) brightness(.82) contrast(1.05)}
+#trava.v4 #travaFoto{display:block;position:absolute;left:0;right:0;top:0;bottom:auto;height:76%;background:#14100D center 12%/cover no-repeat;filter:saturate(1.04) contrast(1.04) brightness(.97)}
 #trava.v4 #travaFoto:after{display:none}
 #trava.v4:not(.foto) #travaFoto{background-image:radial-gradient(60% 50% at 50% 60%,#2B1C11,#0B0907)}
-#trava.v4 .tveu{position:absolute;left:0;right:0;top:0;height:76.2%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(11,9,7,.55) 0%,rgba(11,9,7,0) 18%,rgba(11,9,7,0) 46%,rgba(11,9,7,.85) 78%,#0B0907 99%)}
+#trava.v4 .tveu{position:absolute;left:0;right:0;top:0;height:76.2%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(11,9,7,.18) 0%,rgba(11,9,7,0) 12%,rgba(11,9,7,0) 52%,rgba(11,9,7,.82) 80%,#0B0907 99%)}
 #trava.v4:before{content:'';position:absolute;left:-20%;right:-20%;bottom:-160px;height:440px;background:radial-gradient(closest-side,rgba(110,72,42,.5),transparent);z-index:1;pointer-events:none}
 #trava.v4 .tpad{position:absolute;left:0;right:0;bottom:0;height:42%;z-index:2;pointer-events:none;background-image:var(--padrao-creme);background-size:76px 95px;opacity:.07;-webkit-mask:linear-gradient(180deg,transparent,#000 70%);mask:linear-gradient(180deg,transparent,#000 70%)}
 #trava.v4>#travaData{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;padding:7px 15px;border-radius:20px;font:500 12px 'Manrope',sans-serif;white-space:nowrap;background:rgba(11,9,7,.35);border:1px solid rgba(242,239,234,.14);color:rgba(242,239,234,.85);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -260,7 +260,7 @@ html.claro #qm button{background:#fff;color:#151212;border-color:rgba(68,45,27,.
 #trava.v4 #travaMsg:empty{display:none}
 #trava.v4>#travaTag{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;text-align:center;font:500 8.5px 'Manrope',sans-serif;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,239,234,.35)}
 html.claro #trava.v4,html.claro #trava.v4.foto{background:#F2EFEA;color:#442D1B}
-html.claro #trava.v4 #travaFoto{filter:sepia(.08) saturate(.95);background-color:#E9E4DD}
+html.claro #trava.v4 #travaFoto{filter:saturate(1.04) contrast(1.03);background-color:#E9E4DD}
 html.claro #trava.v4 .tveu{background:linear-gradient(180deg,rgba(242,239,234,0) 0%,rgba(242,239,234,0) 48%,rgba(242,239,234,.88) 77%,#F2EFEA 94%)}
 html.claro #trava.v4:before{display:none}
 html.claro #trava.v4 .tpad{background-image:var(--padrao-marrom);opacity:.06}
