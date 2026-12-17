@@ -545,7 +545,7 @@ function travar() {
 function entrar() {
   if (fidId()) return desbloquear();
   document.getElementById('trava').classList.remove('on');
-  pendentes.splice(0).forEach(responder);
+  pendentes.splice(0).forEach(responder); setTimeout(checarPush, 1200);
 }
 function desbloquear() {
   var msg = document.getElementById('travaMsg');
@@ -554,7 +554,7 @@ function desbloquear() {
     allowCredentials: [{ type: 'public-key', id: deB64u(fidId()), transports: ['internal', 'hybrid'] }]
   } }).then(function () {
     document.getElementById('trava').classList.remove('on');
-    pendentes.splice(0).forEach(responder);
+    pendentes.splice(0).forEach(responder); setTimeout(checarPush, 1200);
   }).catch(function (e) {
     msg.textContent = 'Não deu certo. Toque no botão para tentar de novo.';
   });
@@ -582,6 +582,46 @@ document.addEventListener('visibilitychange', function () {
 });
 atualizaBotao(); travar();
 tirarSplash();
+</script>
+
+<style>
+#pushBox{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:9000;background:rgba(28,22,18,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(242,239,234,.1);border-radius:22px;padding:14px 16px;color:#F2EFEA;font:500 14px/1.35 Montserrat,-apple-system,sans-serif;display:none;gap:12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#pushBox.on{display:flex}#pushBox .pi{width:40px;height:40px;border-radius:12px;background:#442D1B;display:grid;place-items:center;flex:none;font-size:20px;color:#EDDCC8}
+#pushBox .pt{flex:1}#pushBox small{display:block;color:#A9A29A;font-size:12px;margin-top:2px}
+#pushBox button{border:0;border-radius:12px;padding:9px 12px;font:700 13px Montserrat,sans-serif;cursor:pointer}
+#pushSim{background:#F2EFEA;color:#0B0907}#pushNao{background:none;color:#A9A29A}
+</style>
+<div id="pushBox"><div class="pi">✦</div><div class="pt">Receber avisos da Elumi no celular?<small>Reuniões, recados e dinheiro, sem abrir o app.</small></div><button id="pushNao">Agora não</button><button id="pushSim">Ativar</button></div>
+<script>
+var FB = { apiKey: 'AIzaSyDs-fm9WdVhZPYpqpjxmQWk7POGk3PzJ44', authDomain: 'elumi-42dc5.firebaseapp.com', projectId: 'elumi-42dc5', messagingSenderId: '674967336084', appId: '1:674967336084:web:4e3c67738e89e94b357081' };
+var VAPID = 'BAi8tZIosw3nEO4eeK-SPlHdQokU7Wg994QAaJ7SB9lCvyEcXuheqr1DbNak97G0TCLFMIC_JZ_RQwtWE0xDb_k';
+function pushPronto() { return FB.apiKey.indexOf('__') < 0 && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!quem() && !!lerS('crm'); }
+function instalado() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function carregarJs(u) { return new Promise(function (ok, erro) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = erro; document.head.appendChild(s); }); }
+function registrarPush() {
+  var v = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  return carregarJs(v + 'firebase-app-compat.js').then(function () { return carregarJs(v + 'firebase-messaging-compat.js'); })
+    .then(function () { return navigator.serviceWorker.register('firebase-messaging-sw.js'); })
+    .then(function (reg) { if (!firebase.apps.length) firebase.initializeApp(FB); return firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg }); })
+    .then(function (tok) { if (!tok) return; fetch(MODULOS.crm + '?push=' + encodeURIComponent(tok) + '&quem=' + encodeURIComponent(quem()) + '&pin=' + encodeURIComponent(lerS('crm')), { mode: 'no-cors' }); try { localStorage.setItem('elumi_push_dia', new Date().toDateString()); } catch (e) {} });
+}
+function checarPush() {
+  if (!pushPronto()) return;
+  if (Notification.permission === 'granted') { var d = ''; try { d = localStorage.getItem('elumi_push_dia') || ''; } catch (e) {} if (d !== new Date().toDateString()) registrarPush().catch(function () {}); return; }
+  if (Notification.permission !== 'default' || !instalado()) return;
+  var nao = 0; try { nao = +localStorage.getItem('elumi_push_nao') || 0; } catch (e) {}
+  if (Date.now() - nao < 7 * 864e5) return;
+  document.getElementById('pushBox').classList.add('on');
+}
+document.getElementById('pushNao').onclick = function () { try { localStorage.setItem('elumi_push_nao', String(Date.now())); } catch (e) {} document.getElementById('pushBox').classList.remove('on'); };
+document.getElementById('pushSim').onclick = function () {
+  var box = document.getElementById('pushBox');
+  Notification.requestPermission().then(function (p) {
+    box.classList.remove('on');
+    if (p === 'granted') registrarPush().catch(function () {});
+  });
+};
+window.addEventListener('message', function (e) { if (e.data && e.data.elumi === 'push') { try { localStorage.removeItem('elumi_push_nao'); } catch (x) {} if (pushPronto() && Notification.permission === 'default') document.getElementById('pushBox').classList.add('on'); } });
 </script>
 </body>
 </html>
