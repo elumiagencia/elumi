@@ -342,6 +342,8 @@ html.v27 .nav button,html.v27 #qm button{font-family:'Montserrat',sans-serif}
  html.v27 .nav [data-t=el].aberto:after{transform:rotate(45deg)}
  html.v27 .nav{z-index:32}
 }
+ html.v27 .nav.esconde,html.v27 .nav.folha{transform:translateY(calc(100% + 110px))!important}
+ .nav.folha{transform:translateY(calc(100% + 110px))!important}
 </style>
 </head>
 <body>
@@ -513,6 +515,7 @@ window.addEventListener('message', function (e) {
   if (d.elumi === 'oi' || d.elumi === 'tema?') registrarTela(e.source, e.origin);
   if (d.elumi === 'visual-set' && (d.valor === '2027' || d.valor === 'original')) { try { localStorage.setItem('elumi_visual', d.valor); } catch (x) {} aplicarTema(); }
   if (d.elumi === 'tema-set' && ['claro', 'escuro', 'auto'].indexOf(d.valor) >= 0) { try { localStorage.setItem('elumi_tema', d.valor); } catch (x) {} aplicarTema(); }
+  if (d.elumi === 'barra') { document.getElementById('nav').classList.toggle('folha', d.on === false); if (d.on === false) menuRapido(false); }
   if (d.elumi === 'home') inicio();
   else if (d.elumi === 'oi' && d.mod === 'ini') { iniWin = e.source; iniOrigem = e.origin; }
   else if (d.elumi === 'oi' && d.mod === 'ag') { agWin = e.source; agOrigem = e.origin; if (agPendente) { try { agWin.postMessage({ elumi: 'agencia', ir: agPendente }, agOrigem); } catch (x) {} agPendente = ''; } }
