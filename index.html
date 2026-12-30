@@ -442,11 +442,13 @@ function srcDe(m) { var P = { ini: 'inicio', ag: 'agencia', cli: 'clientes', pag
 // As telas ficam guardadas neste aparelho e abrem na hora. Uma ponte escondida conversa com o servidor.
 // Se algo falhar, cada tela volta sozinha para o jeito antigo (direto do servidor).
 var PG = { ini: 'inicio', ag: 'agencia', cli: 'clientes', el: 'elumi', crm: 'crm', fin: 'financas' };
-var HTMLS = null, PONTES = { crm: null, fin: null }, CHAM = {}, nCham = 0, caiu = {};
+// na primeira vez num aparelho, espera o pacote de telas em vez de buscar uma por uma
+var ESPERA = null, HTMLS = null, PONTES = { crm: null, fin: null }, CHAM = {}, nCham = 0, caiu = {};
 function ponteDe(k) { return k === 'fin' ? 'fin' : 'crm'; }
 function urlsFin() { try { return JSON.parse(localStorage.getItem('elumi_fin_urls') || 'null'); } catch (e) { return null; } }
 function podeRapido(k) { return !!(HTMLS && PG[k] && HTMLS[PG[k]] && !caiu[ponteDe(k)] && !caiu[k] && (k !== 'fin' || urlsFin())); }
 function carregarTela(k, deNovo) {
+  if (ESPERA) { if (ESPERA.L.indexOf(k) < 0) ESPERA.L.push(k); return; }
   var f = document.getElementById('f_' + k); if (f.dataset.ok && !deNovo) return; f.dataset.ok = '1'; delete JAN[k];
   if (!podeRapido(k)) { f.removeAttribute('srcdoc'); f.src = srcDe(k); return; }
   ligarPonte(ponteDe(k));
@@ -490,11 +492,12 @@ function ouvirPonte(d, e) {
     o.fila.splice(0).forEach(function (m) { o.w.postMessage(m, o.o); });
     return true;
   }
+  if (d.elumi === 'pacote' && ESPERA && PONTES.crm && PONTES.crm.w === e.source && d.pag) { try { localStorage.setItem('elumi_pacote', JSON.stringify(d.pag)); localStorage.setItem('elumi_pacote_v', d.ver); } catch (x) {} ESPERA.vai(d.pag); return true; }
   if (d.elumi === 'pacote') { if (PONTES.crm && PONTES.crm.w === e.source && d.pag) try { localStorage.setItem('elumi_pacote', JSON.stringify(d.pag)); localStorage.setItem('elumi_pacote_v', d.ver); if (FORCAR) location.reload(); else if (HTMLS) avisoVersao('Versão nova pronta · toque para usar', function () { location.reload(); }); } catch (x) { try { localStorage.removeItem('elumi_pacote'); localStorage.removeItem('elumi_pacote_v'); } catch (y) {} } return true; }
   return false;
 }
-function abrirPacote() {
-  var p = null; try { p = JSON.parse(localStorage.getItem('elumi_pacote') || 'null'); } catch (e) {}
+function abrirPacote(p) {
+  if (!p) try { p = JSON.parse(localStorage.getItem('elumi_pacote') || 'null'); } catch (e) {}
   if (!p || !window.DecompressionStream) return Promise.resolve(null);
   var ks = Object.keys(p);
   return Promise.all(ks.map(function (k) { return new Response(new Blob([Uint8Array.from(atob(p[k]), function (c) { return c.charCodeAt(0); })]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }))
@@ -503,10 +506,19 @@ function abrirPacote() {
 function iniciarRapido() {
   try { if (!localStorage.getItem('elumi_capa') && localStorage.getItem('elumi_fotos')) { localStorage.setItem('elumi_capa', localStorage.getItem('elumi_fotos')); localStorage.removeItem('elumi_fotos'); } } catch (e) {}
   abrirPacote().then(function (o) {
-    HTMLS = o; abrir('ini');
+    if (o || !window.DecompressionStream || navigator.onLine === false) return comecar(o, []);
+    avisoVersao('Preparando este aparelho…'); var foi = false;
+    ESPERA = { L: [], vai: function (pag) { if (foi) return; foi = true; clearTimeout(tm); (pag ? abrirPacote(pag) : Promise.resolve(null)).then(function (h) { var L = ESPERA.L; ESPERA = null; document.getElementById('versao').classList.remove('on'); comecar(h, L); }); } };
+    var tm = setTimeout(function () { ESPERA && ESPERA.vai(null); }, 20000);
+    ligarPonte('crm'); if (!urlsFin()) ligarPonte('fin');
+  });
+  function comecar(o, L) {
+    var aberta = TELAS.filter(function (k) { return document.getElementById('f_' + k).classList.contains('on'); })[0];
+    HTMLS = o; if (aberta && aberta !== 'ini') { carregarTela('ini'); carregarTela(aberta); } else abrir('ini'); L.forEach(function (k) { carregarTela(k); }); var esp = 0;
     var ordem = ['cli', 'crm', 'fin', 'el', 'ag', 'met'], rapido = podeRapido('ini');
     function proxima() {
       var k = ordem.shift(); if (!k) { ligarPonte('crm'); if (!urlsFin()) ligarPonte('fin'); return; }
+      if (k === 'fin' && HTMLS && !urlsFin() && !caiu.fin && esp++ < 12) { ordem.splice(Math.min(1, ordem.length), 0, k); return setTimeout(proxima, 700); }
       var f = document.getElementById('f_' + k); if (f.dataset.ok) return proxima();
       var foi = false, segue = function () { if (foi) return; foi = true; setTimeout(proxima, 150); };
       if (!podeRapido(k)) { f.addEventListener('load', segue, { once: true }); setTimeout(segue, 4000); } else setTimeout(segue, 500);
@@ -515,7 +527,7 @@ function iniciarRapido() {
     if (rapido) return setTimeout(proxima, 900);
     var ini = false, vai = function () { if (ini) return; ini = true; setTimeout(proxima, 600); };
     document.getElementById('f_ini').addEventListener('load', vai, { once: true }); setTimeout(vai, 5000);
-  });
+  }
 }
 function abrir(m) {
   var f = document.getElementById('f_' + m);
